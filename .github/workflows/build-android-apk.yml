@@ -1,0 +1,46 @@
+name: Build ROCCO Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android platform files
+        working-directory: mobile_app
+        run: flutter create --platforms=android --org com.oku.rocco .
+      - name: Install dependencies
+        working-directory: mobile_app
+        run: flutter pub get
+      - name: Build release APK
+        working-directory: mobile_app
+        env:
+          ROCCO_API_URL: ${{ vars.ROCCO_API_URL }}
+        run: |
+          if [ -n "$ROCCO_API_URL" ]; then
+            flutter build apk --release --dart-define=ROCCO_API="$ROCCO_API_URL"
+          else
+            flutter build apk --release
+          fi
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rocco-android-apk
+          path: mobile_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error

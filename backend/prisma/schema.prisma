@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  passwordHash String
+  displayName  String?
+  createdAt    DateTime         @default(now())
+  projects     Project[]
+  messages     Message[]
+  records      CopyrightRecord[]
+}
+
+model Project {
+  id          String    @id @default(cuid())
+  ownerId     String
+  title       String
+  kind        String    @default("general")
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  messages    Message[]
+  @@index([ownerId, updatedAt])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  ownerId   String
+  projectId String?
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  @@index([ownerId, createdAt])
+}
+
+model CopyrightRecord {
+  id         String   @id @default(cuid())
+  ownerId    String
+  projectId  String?
+  title      String
+  creator    String?
+  rightsNote String?
+  eventType  String   @default("created")
+  eventAt    DateTime @default(now())
+  createdAt  DateTime @default(now())
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  @@index([ownerId, eventAt])
+}
