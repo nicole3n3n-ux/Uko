@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const apiBase = String.fromEnvironment(
   'ROCCO_API',
-  defaultValue: 'http://10.0.2.2:3000',
+  defaultValue: 'https://uko-icgh.onrender.com',
 );
 
 const Color navy = Color(0xFF070B16);
