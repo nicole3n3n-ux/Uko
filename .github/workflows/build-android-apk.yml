@@ -33,11 +33,7 @@ jobs:
         env:
           ROCCO_API_URL: ${{ vars.ROCCO_API_URL }}
         run: |
-          if [ -n "$ROCCO_API_URL" ]; then
-            flutter build apk --release --dart-define=ROCCO_API="$ROCCO_API_URL"
-          else
-            flutter build apk --release
-          fi
+            flutter build apk --release --dart-define=ROCCO_API=https://uko-icgh.onrender.com
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
